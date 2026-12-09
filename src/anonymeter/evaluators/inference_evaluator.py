@@ -30,14 +30,15 @@ def _run_attack(
     targets = target.sample(n_attacks, replace=False)
 
     if naive:
-        guesses = syn.sample(n_attacks)[secret]
+        # Random guessing: assign each target the secret of a randomly drawn synthetic record.
+        guesses = syn[secret].sample(n_attacks)
+        guesses.index = targets.index
     else:
         # Instantiate the default KNN model if no other model is passed through `inference_model`.
         if inference_model is None:
             inference_model = KNNInferencePredictor(data=syn, columns=aux_cols, target_col=secret, n_jobs=n_jobs)
 
         guesses = inference_model.predict(targets)
-    guesses = guesses.reindex_like(targets)
 
     return evaluate_inference_guesses(guesses=guesses, secrets=targets[secret], regression=regression).sum(), guesses
 
