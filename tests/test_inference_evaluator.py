@@ -108,6 +108,32 @@ def test_inference_evaluator_rates(
 
 
 @pytest.mark.parametrize(
+    "syn_index_offset",
+    [
+        0,  # syn has the same records and index as ori
+        10_000,  # syn has the same records as ori, but disjoint index
+    ],
+)
+def test_inference_evaluator_baseline_independent_of_index(syn_index_offset):
+    # The naive attack guesses at random: its success rate must not depend on
+    # how the index of the synthetic data relates to the one of the targets.
+    rng = np.random.default_rng(42)
+    n_records = 2000
+    ori = pd.DataFrame({"c0": rng.integers(0, 10, n_records), "c1": rng.integers(0, 2, n_records)})
+    syn = ori.copy()
+    syn.index = syn.index + syn_index_offset
+
+    evaluator = InferenceEvaluator(
+        ori=ori, syn=syn, aux_cols=["c0"], secret="c1", n_attacks=n_records
+    ).evaluate(n_jobs=1)
+    baseline_rate = evaluator.results().baseline_rate.value
+
+    expected_rate = 0.5 # does not matter how the index is alligned here is the expected rate
+
+    np.testing.assert_allclose(baseline_rate, expected_rate, atol=0.05)
+
+
+@pytest.mark.parametrize(
     "aux_cols",
     [
         ["type_employer", "capital_loss", "hr_per_week", "age"],
