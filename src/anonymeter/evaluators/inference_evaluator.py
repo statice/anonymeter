@@ -2,7 +2,6 @@
 # Copyright (c) 2022 Anonos IP LLC.
 # See https://github.com/statice/anonymeter/blob/main/LICENSE.md for details.
 """Privacy evaluator that measures the inference risk."""
-from typing import Optional
 
 import numpy as np
 import numpy.typing as npt
@@ -21,8 +20,8 @@ def _run_attack(
     secret: str,
     n_jobs: int,
     naive: bool,
-    regression: Optional[bool],
-    inference_model: Optional[InferencePredictor],
+    regression: bool | None,
+    inference_model: InferencePredictor | None,
 ) -> tuple[int, pd.Series]:
     if regression is None:
         regression = pd.api.types.is_numeric_dtype(target[secret])
@@ -159,8 +158,8 @@ class InferenceEvaluator:
             secret: str,
             regression: bool = False,
             n_attacks: int = 500,
-            control: Optional[pd.DataFrame] = None,
-            inference_model: Optional[InferencePredictor] = None
+            control: pd.DataFrame | None = None,
+            inference_model: InferencePredictor | None = None
     ):
         self._ori = ori
         self._syn = syn

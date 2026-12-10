@@ -5,7 +5,7 @@
 
 import warnings
 from math import sqrt
-from typing import NamedTuple, Optional, Union
+from typing import NamedTuple
 
 from scipy.stats import norm
 
@@ -198,10 +198,10 @@ class EvaluationResults:
 
     def __init__(
         self,
-        n_attacks: Union[int, tuple[int, int, int]],
+        n_attacks: int | tuple[int, int, int],
         n_success: int,
         n_baseline: int,
-        n_control: Optional[int] = None,
+        n_control: int | None = None,
         confidence_level: float = 0.95,
     ):
         if isinstance(n_attacks, int):

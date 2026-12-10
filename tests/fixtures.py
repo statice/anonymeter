@@ -4,14 +4,13 @@
 
 
 import os
-from typing import Optional
 
 import pandas as pd
 
 TEST_DIR_PATH = os.path.dirname(os.path.realpath(__file__))
 
 
-def get_adult(which: str, deduplicate_on: Optional[list[str]] = None, n_samples: Optional[int] = None) -> pd.DataFrame:
+def get_adult(which: str, deduplicate_on: list[str] | None = None, n_samples: int | None = None) -> pd.DataFrame:
     """Fixture for the adult dataset.
 
     For details see:

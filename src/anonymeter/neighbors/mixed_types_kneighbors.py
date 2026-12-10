@@ -4,7 +4,6 @@
 """Nearest neighbor search for mixed type data."""
 import logging
 from math import fabs, isnan
-from typing import Optional, Union
 
 import numpy as np
 import numpy.typing as npt
@@ -148,7 +147,7 @@ class MixedTypeKNeighbors:
         self._n_neighbors = n_neighbors
         self._n_jobs = n_jobs
 
-    def fit(self, candidates: pd.DataFrame, ctypes: Optional[dict[str, list[str]]] = None):
+    def fit(self, candidates: pd.DataFrame, ctypes: dict[str, list[str]] | None = None):
         """Prepare for nearest neighbor search.
 
         Parameters
@@ -167,8 +166,8 @@ class MixedTypeKNeighbors:
         return self
 
     def kneighbors(
-            self, queries: pd.DataFrame, n_neighbors: Optional[int] = None, return_distance: bool = False
-    ) -> Union[tuple[npt.NDArray, npt.NDArray], npt.NDArray]:
+            self, queries: pd.DataFrame, n_neighbors: int | None = None, return_distance: bool = False
+    ) -> tuple[npt.NDArray, npt.NDArray] | npt.NDArray:
         """Find the nearest neighbors for a set of query points.
 
         Note
@@ -229,7 +228,7 @@ class MixedTypeKNeighbors:
                 for ii in range(queries.shape[0])
             )
 
-            indexes_array, distances_array = zip(*res)
+            indexes_array, distances_array = zip(*res, strict=False)
             indexes, distances = np.vstack(indexes_array), np.vstack(distances_array)
 
         if return_distance:

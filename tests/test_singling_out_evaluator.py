@@ -1,7 +1,6 @@
 # This file is part of Anonymeter and is released under BSD 3-Clause Clear License.
 # Copyright (c) 2022 Anonos IP LLC.
 # See https://github.com/statice/anonymeter/blob/main/LICENSE.md for details.
-from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -87,7 +86,7 @@ def test_singling_out_queries() -> None:
         ((pl.col("c1") == 2) & (pl.col("c2") == "c"), 1),
     ],
 )
-def test_evaluate_queries(query: pl.Expr, result: Optional[int]) -> None:
+def test_evaluate_queries(query: pl.Expr, result: int | None) -> None:
     df = pl.DataFrame({"c1": [0, 0, 2], "c2": ["a", "a", "c"]})
     try:
         out = _evaluate_queries(df=df, queries=[query])
