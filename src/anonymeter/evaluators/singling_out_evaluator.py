@@ -5,10 +5,10 @@
 
 import logging
 import operator
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from functools import reduce
 from keyword import iskeyword
-from typing import Any, Callable, Optional, Union, cast
+from typing import Any, cast
 
 import numpy as np
 import numpy.typing as npt
@@ -108,7 +108,7 @@ def _operator_choice(
     return rng.choice(operators)  # type: ignore[arg-type] # signature of "choice" does not accept a list of callables but works fine in practice
 
 
-def _random_operator(data_type: str, rng: np.random.Generator) -> Callable[[Any, Any], Union[bool, pl.Expr]]:
+def _random_operator(data_type: str, rng: np.random.Generator) -> Callable[[Any, Any], bool | pl.Expr]:
     if data_type in ["categorical", "boolean"]:
         ops: Sequence[Callable[[Any, Any], bool]] = [operator.eq, operator.ne]
     elif data_type == "numerical":
@@ -294,10 +294,10 @@ class UniqueSinglingOutQueries:
         Maximum number of singling out queries to store in this collection.
     """
 
-    def __init__(self, max_size: Optional[int] = None):
+    def __init__(self, max_size: int | None = None):
         self._set: set[str] = set()
         self._list: list[pl.Expr] = []
-        self._max_size: Optional[int] = max_size
+        self._max_size: int | None = max_size
 
     def check_and_extend(self, queries: list[pl.Expr], df: pl.DataFrame):
         """Add singling-out queries to the collection.
@@ -318,7 +318,7 @@ class UniqueSinglingOutQueries:
 
         counts = _evaluate_queries(df=df, queries=queries)
 
-        for query, count in zip(queries, counts):
+        for query, count in zip(queries, counts, strict=False):
             if count == 1:
                 query_str = str(query)
                 if query_str not in self._set:
@@ -398,7 +398,7 @@ def multivariate_singling_out_queries(
     df: pl.DataFrame,
     n_queries: int,
     n_cols: int,
-    max_attempts: Optional[int],
+    max_attempts: int | None,
     rng: np.random.Generator,
     batch_size: int = 1000,
 ) -> list[pl.Expr]:
@@ -472,7 +472,7 @@ def multivariate_singling_out_queries(
                 medians=medians_dict,
                 rng=rng,
             )
-            for record, columns in zip(records, selected_columns)
+            for record, columns in zip(records, selected_columns, strict=False)
         ]
 
         # Store queries that single out and that haven't been seen before
@@ -514,7 +514,7 @@ def _generate_singling_out_queries(
     mode: str,
     n_attacks: int,
     n_cols: int,
-    max_attempts: Optional[int],
+    max_attempts: int | None,
     rng: np.random.Generator,
 ) -> list[pl.Expr]:
     if mode == "univariate":
@@ -594,9 +594,9 @@ class SinglingOutEvaluator:
         syn: pd.DataFrame,
         n_attacks: int = 500,
         n_cols: int = 3,
-        control: Optional[pd.DataFrame] = None,
-        max_attempts: Optional[int] = 10000000,
-        seed: Optional[int] = None,
+        control: pd.DataFrame | None = None,
+        max_attempts: int | None = 10000000,
+        seed: int | None = None,
     ):
         ori = pl.DataFrame(_safe_column_names(ori))
         syn = pl.DataFrame(_safe_column_names(syn))

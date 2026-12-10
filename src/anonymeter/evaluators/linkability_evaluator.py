@@ -3,7 +3,7 @@
 # See https://github.com/statice/anonymeter/blob/main/LICENSE.md for details.
 """Privacy evaluator that measures the linkability risk."""
 import logging
-from typing import Optional, cast
+from typing import cast
 
 import numpy as np
 import numpy.typing as npt
@@ -60,7 +60,7 @@ class LinkabilityIndexes:
             raise ValueError(f"Invalid neighbors value ({n_neighbors}): must be positive.")
 
         links = {}
-        for ii, (row0, row1) in enumerate(zip(self._idx_0, self._idx_1)):
+        for ii, (row0, row1) in enumerate(zip(self._idx_0, self._idx_1, strict=False)):
             joined = set(row0[:n_neighbors]) & set(row1[:n_neighbors])
             if len(joined) > 0:
                 links[ii] = joined
@@ -186,9 +186,9 @@ class LinkabilityEvaluator:
         ori: pd.DataFrame,
         syn: pd.DataFrame,
         aux_cols: tuple[list[str], list[str]],
-        n_attacks: Optional[int] = 500,
+        n_attacks: int | None = 500,
         n_neighbors: int = 1,
-        control: Optional[pd.DataFrame] = None,
+        control: pd.DataFrame | None = None,
     ):
         self._ori = ori
         self._syn = syn
@@ -241,7 +241,7 @@ class LinkabilityEvaluator:
         self._evaluated = True
         return self
 
-    def results(self, confidence_level: float = 0.95, n_neighbors: Optional[int] = None) -> EvaluationResults:
+    def results(self, confidence_level: float = 0.95, n_neighbors: int | None = None) -> EvaluationResults:
         """Raw evaluation results.
 
         Parameters
@@ -284,7 +284,7 @@ class LinkabilityEvaluator:
         )
 
     def risk(
-        self, confidence_level: float = 0.95, baseline: bool = False, n_neighbors: Optional[int] = None
+        self, confidence_level: float = 0.95, baseline: bool = False, n_neighbors: int | None = None
     ) -> PrivacyRisk:
         """Compute linkability risk.
 

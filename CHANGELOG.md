@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- Support for Python 3.9, which reached end-of-life in October 2025
+
 ## [1.1.0] - 2026-07-23
 
 ### Added
